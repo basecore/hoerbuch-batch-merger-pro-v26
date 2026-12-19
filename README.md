@@ -1,6 +1,6 @@
-# 🎧 Hörbuch Batch-Merger PRO V56
+# 🎧 Hörbuch Batch-Merger PRO V57
 
-Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`).
+Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs mit je einem `CD n`-Ordner).
 
 > **Hinweis:** Dieses Projekt wurde mit Unterstützung von KI erstellt. Bitte vor der Verarbeitung einer Sammlung Sicherungskopien anlegen und zuerst mit Kopien testen.
 
@@ -15,7 +15,7 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 - Mehrere MP3-Dateien verlustfrei (ffmpeg, `-c copy`) zu einer Datei zusammenführen
 - ID3-Tags direkt nach dem Merge schreiben, inklusive **Sortiertitel (TSOT)**
 - Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen
-- **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv)
+- **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv), bei Multi-CDs mit eigenem Ordner pro CD
 - Tracknummern aus ID3-Tags oder Dateinamen lesen und auf Vollständigkeit prüfen
 - **Reihenfolge-Check** bei mehreren Geschichten
 - Adventskalender mit Intro/Outro, wahlweise tägliche MP3s oder eine Album-MP3 mit CUE
@@ -27,7 +27,7 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 - Gründliche ID3-Bereinigung (Comment, Albumartist, APEv2-Extras, ID3v1)
 - Automatische Installation fehlender Pakete beim Start
 
-## 🗂️ Jellyfin-Struktur (neu in V55/V56)
+## 🗂️ Jellyfin-Struktur (neu in V55, erweitert in V56/V57)
 
 Im Tab **Optionen** gibt es die Option **„Jellyfin-Struktur: Zielordner/Artist/Album/Album.mp3 + cover.jpg“**. Sie ist seit V56 **standardmäßig aktiv**.
 
@@ -44,11 +44,32 @@ Zielordner/
 
 - Der **Artist-Ordner** kommt aus dem Artist-Tag (oder dem Artist-Feld im ID3-Editor, wenn aktiviert).
 - Der **Albumordner** und der Dateiname heißen wie das Album-Tag der gemergten Datei. Ändert man das Album im ID3-Editor, ändert sich auch der Ordner.
-- Bei Multi-CDs entsteht pro CD ein eigener Ordner, z. B. `200 Feuriges Auge CD1`.
 - Das Cover wird immer als `cover.jpg` (bzw. `cover.png`) in den Albumordner exportiert, sofern das Cover-Feld aktiv ist.
 - Umlaute, `&`, Komma und Klammern bleiben erhalten, nur im Dateisystem verbotene Zeichen werden entfernt.
 - Die Option „Für jeden Merge einen eigenen Unterordner“ wird bei aktiver Jellyfin-Struktur ignoriert.
 - Empfohlen: Zielmodus **Eigener Zielordner** mit dem Hörbuch-Ordner der Jellyfin-Bibliothek.
+
+### Mehrere CDs (neu in V57)
+
+Bei Multi-CDs bekommt jede CD einen eigenen Unterordner `CD 1`, `CD 2`, … im gemeinsamen Albumordner. Jeder Merge hat damit seinen eigenen Zielordner, und es gibt keine Kollision mehr.
+
+```
+Marc-Uwe Kling/
+  Das Känguru-Manifest/
+    cover.jpg
+    CD 1/
+      Das Känguru-Manifest CD 1.mp3
+      Das Känguru-Manifest CD 1.cue
+      cover.jpg
+    CD 2/
+      Das Känguru-Manifest CD 2.mp3
+      ...
+```
+
+- Das Cover liegt in jedem CD-Ordner und zusätzlich einmal im Albumordner, falls dort noch keines ist.
+- Das Album-Tag bleibt für alle CDs gleich, **Discnumber** ist die CD-Nummer.
+- Enthält das Album kein „CD n“, hängt das Tool es an Titel und Sortiertitel (TSOT) an, z. B. `Das Känguru-Manifest CD 1`. So sind die Sortiertitel eindeutig und die CDs stehen in der richtigen Reihenfolge. Steht „CD1“ bereits im Album (z. B. `200 Feuriges Auge CD1`), bleibt alles unverändert.
+- Steht eine Folgennummer am Anfang des Albums (z. B. `200 …`), wird sie als Track-Nummer verwendet.
 
 ## 🏷️ Tags: Disc, Track und Sortiertitel
 
@@ -124,7 +145,7 @@ Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 | **PERFORMER pro Track in CUE** | Schreibt den Artist in jeden CUE-Track. |
 | **Cover aus erster Datei übernehmen** | Übernimmt das Cover der ersten Quelldatei. |
 | **Cover zusätzlich als Bilddatei exportieren** | Legt das Cover neben die MP3. Bei der Jellyfin-Struktur immer als `cover.jpg`. |
-| **Jellyfin-Struktur** | Erstellt `Zielordner/Artist/Album/Album.mp3` + `cover.jpg` (Standard: an). |
+| **Jellyfin-Struktur** | Erstellt `Zielordner/Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs je CD einen Ordner `CD n` (Standard: an). |
 | **Für jeden Merge einen eigenen Unterordner** | Legt pro Merge einen Unterordner an (bei Jellyfin-Struktur ohne Wirkung). |
 | **Originaldateien nach Merge löschen** | Löscht die Quelldateien nach erfolgreichem Merge. |
 
@@ -154,10 +175,10 @@ sudo apt install python3-pyqt5 python3-mutagen ffmpeg
 Starten:
 
 ```bash
-python3 hoerbuch_merger_V56.py
+python3 hoerbuch_merger_V57.py
 ```
 
-Die V56 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
+Die V57 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
 
 ## 📖 Nutzung
 
@@ -171,7 +192,8 @@ Die V56 ist eigenständig. Es wird keine ältere Version im selben Ordner benöt
 ## 🗃️ Projektstruktur
 
 ```
-hoerbuch_merger_V56.py     aktuelle empfohlene Version
+hoerbuch_merger_V57.py     aktuelle empfohlene Version
+hoerbuch_merger_V56.py     ältere Version (Multi-CD-Merges kollidieren in der Jellyfin-Struktur)
 hoerbuch_merger_V49.py     ältere Version
 hoerbuch_merger_V48.py     ältere Version
 hoerbuch_merger_V47.py     ältere Version
@@ -187,7 +209,7 @@ CONTRIBUTING.md
 requirements.txt
 ```
 
-> **Hinweis:** `hoerbuch_merger_V56.py` ist die aktuelle empfohlene Version.
+> **Hinweis:** `hoerbuch_merger_V57.py` ist die aktuelle empfohlene Version.
 
 ## 📄 Lizenz
 
