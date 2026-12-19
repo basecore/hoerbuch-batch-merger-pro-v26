@@ -1,4 +1,4 @@
-# 🎧 Hörbuch Batch-Merger PRO V59
+# 🎧 Hörbuch Batch-Merger PRO V61
 
 Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs mit je einem `CD n`-Ordner).
 
@@ -15,7 +15,9 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 - Mehrere MP3-Dateien verlustfrei (ffmpeg, `-c copy`) zu einer Datei zusammenführen
 - ID3-Tags direkt nach dem Merge schreiben, inklusive **Sortiertitel (TSOT)**
 - Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen, auch über mehrere CDs hinweg
+- **Intro/Outro-Erkennung** (z. B. „Bibi Blocksberg Lied“, Titellied, Schlusssong): wahlweise an die erste bzw. letzte Geschichte anhängen, separat exportieren oder weglassen
 - **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv), bei Multi-CDs mit eigenem Ordner pro CD
+- **Gemergte MP3 im ID3-Editor:** Nach dem Merge wird die zuletzt gemergte Datei automatisch im ID3-Editor geladen und der Tab geöffnet
 - **Umbenennen nach Tags:** Beim Speichern im ID3-Editor werden MP3, CUE, Album- und Artist-Ordner an die Tags angepasst
 - Tracknummern aus ID3-Tags oder Dateinamen lesen und auf Vollständigkeit prüfen
 - **Reihenfolge-Check** bei mehreren Geschichten (CD-übergreifend)
@@ -43,12 +45,13 @@ Zielordner/
       cover.jpg
 ```
 
-- Der **Artist-Ordner** kommt aus dem Artist-Tag (oder dem Artist-Feld im ID3-Editor, wenn aktiviert).
-- Der **Albumordner** und der Dateiname heißen wie das Album-Tag der gemergten Datei. Ändert man das Album im ID3-Editor, ändert sich auch der Ordner.
+- Der **Artist-Ordner** kommt aus dem Artist-Tag der Quelldateien.
+- Der **Albumordner** und der Dateiname heißen wie das Album-Tag der gemergten Datei. Ändert man das Album später im ID3-Editor und speichert mit aktivem Umbenennen-Haken, ändert sich auch der Ordner.
 - Das Cover wird immer als `cover.jpg` (bzw. `cover.png`) in den Albumordner exportiert, sofern das Cover-Feld aktiv ist.
 - Umlaute, `&`, Komma und Klammern bleiben erhalten, nur im Dateisystem verbotene Zeichen werden entfernt.
 - Die Option „Für jeden Merge einen eigenen Unterordner“ wird bei aktiver Jellyfin-Struktur ignoriert.
 - Empfohlen: Zielmodus **Eigener Zielordner** mit dem Hörbuch-Ordner der Jellyfin-Bibliothek.
+- Existiert die Ausgabedatei (oder die CUE) bereits, wird dieser Merge mit einer Fehlermeldung im Log übersprungen. Bereits vorhandene Dateien werden nie überschrieben.
 
 ### Mehrere CDs (neu in V57)
 
@@ -72,6 +75,16 @@ Marc-Uwe Kling/
 - Enthält das Album kein „CD n“, hängt das Tool es an Titel und Sortiertitel (TSOT) an, z. B. `Das Känguru-Manifest CD 1`. So sind die Sortiertitel eindeutig und die CDs stehen in der richtigen Reihenfolge. Steht „CD1“ bereits im Album (z. B. `200 Feuriges Auge CD1`), bleibt alles unverändert.
 - Steht eine Folgennummer am Anfang des Albums (z. B. `200 …`), wird sie als Track-Nummer verwendet.
 
+## ✏️ ID3-Editor und Merge
+
+### Gemergte MP3 direkt im Editor (neu in V59)
+
+Nach einem abgeschlossenen Merge lädt das Tool automatisch die **zuletzt gemergte MP3** in den ID3-Editor und wechselt in diesen Tab. Der Editor ist damit direkt an die gemergte Datei gebunden, ein manuelles „Vorherige Session-MP3“ ist nicht nötig. Speichern, Tag-Änderungen und Umbenennen beziehen sich auf diese Datei.
+
+- Die Option **„Nach dem Merge die gemergte MP3 im ID3-Editor öffnen“** steht im Tab Optionen (Standard: an).
+- Bei einem Abbruch des Merges erfolgt kein Tabwechsel.
+- Bei mehreren Merges in einem Lauf (z. B. mehrere Alben oder Geschichten) wird die zuletzt gemergte Datei geladen. Alle gemergten Dateien landen zusätzlich im ID3-Batch.
+
 ### Umbenennen nach Tags im ID3-Editor (neu in V59)
 
 Wenn du im Tab **ID3-Editor** Artist oder Album änderst und auf **„ID3-Tags in geladene Datei speichern“** klickst, kann das Tool Dateien und Ordner an die neuen Tags anpassen:
@@ -84,17 +97,23 @@ Wenn du im Tab **ID3-Editor** Artist oder Album änderst und auf **„ID3-Tags i
 | Artist-Ordner | Artist-Tag |
 
 - Der Haken **„Beim Speichern MP3, CUE, Album- und Artist-Ordner nach den Tags umbenennen (mit Rückfrage)“** steht im ID3-Editor direkt über den Speichern-Buttons (Standard: an).
-- Vor dem Umbenennen erscheint eine **Rückfrage** mit allen geplanten Änderungen (Ja = Tags speichern und umbenennen, Nein = nur Tags speichern, Abbrechen = nichts tun).
+- Haben sich Tags geändert, erscheint vor dem Speichern eine **Rückfrage** mit dem Umbenennungsplan für MP3, CUE sowie Album- und Artist-Ordner (Ja = Tags speichern und umbenennen, Nein = nur Tags speichern, Abbrechen = nichts tun). Gibt es nichts umzubenennen, werden nur die Tags gespeichert.
 - Existiert der Ziel-Artist-Ordner bereits, wird das Album dorthin verschoben und der alte Artist-Ordner entfernt, wenn er leer ist.
-- Das Umbenennen greift nur, wenn Dateiname und Albumordner zusammenpassen (Jellyfin-Struktur). Andere Ordner bleiben unberührt, es werden dann nur die Tags gespeichert.
 - Bei mehreren CDs wird nur die gerade gespeicherte CD umbenannt. Die anderen CDs des Albums folgen, wenn sie ebenfalls gespeichert werden.
 - Nach dem Umbenennen von Ordnern ist **Rückgängig** für diesen Speichervorgang nicht mehr möglich.
+
+### Editor-Werte beim Merge (neu in V60)
+
+Im Tab Optionen gibt es den Haken **„Beim Merge Artist/Album/Titel/Track/Disc/Jahr/Genre aus dem ID3-Editor verwenden“**. Er ist seit V60 **standardmäßig aus**. Ohne ihn gelten beim Merge immer die Tags der Quelldateien.
+
+- Das ist wichtig, weil der Editor nach dem Merge die gemergte Datei zeigt. Frühere Versionen übernahmen dessen Werte für alle folgenden Merges. Dadurch bekamen mehrere Alben dasselbe Album und „Ausgabe existiert bereits“ war die Folge.
+- Ist der Haken an, gelten Artist, Jahr und Genre aus dem Editor für alle Merges. Album, Titel, Track und Disc werden nur angewendet, wenn genau ein Hörbuch gemergt wird. Bei mehreren Alben, Geschichten oder CDs werden sie nicht übernommen.
+- Es zählen nur aktivierte, nicht leere Editor-Felder.
 
 ## 🏷️ Tags: Disc, Track und Sortiertitel
 
 - **Discnumber** ist die CD-Nummer, **Track** die Folgennummer (z. B. Track `200` bei `200 Feuriges Auge CD1`). Beide Felder bleiben getrennt.
 - Nach jedem Merge wird der Sortiertitel **TSOT** geschrieben. Er entspricht dem Album-Tag (mit Folgennummer), sonst dem Titel.
-- Werte aus dem **ID3-Editor** (aktivierte, nicht leere Felder) gelten auch beim Merge. Bei mehreren Geschichten bzw. CDs gelten nur Artist, Jahr und Genre aus dem Editor. Album, Titel, Track und Disc werden dort nicht übernommen, damit nicht alle Ergebnisse dasselbe Album bekommen.
 
 ## 📚 Mehrere Geschichten trennen
 
@@ -142,6 +161,7 @@ Mit **„Geschichten nummerieren (01, 02, ...)“** erhalten die Geschichten ein
 - Album, Ordner, Dateiname und Sortiertitel enthalten die Nummer.
 - Der Titel-Tag bleibt ohne Nummer, die Nummer steht im Track-Feld.
 - Ab 100 Geschichten wird die Nummer dreistellig.
+- Intro und Outro (siehe unten) werden nicht mitnummeriert.
 
 ### Reihenfolge-Check
 
@@ -154,9 +174,21 @@ Beim Laden prüft das Tool für mehrere Geschichten, ob
 
 Das Ergebnis steht in der Gruppenzeile, z. B. `✅ Reihenfolge ok: 6 Geschichten auf 2 CDs, Tracks lückenlos -> Nummerierung 01-06`. Auffälligkeiten werden als `⚠️ Reihenfolge ...` gemeldet. Der Merge wird dadurch nicht blockiert.
 
-### Intro und Outro
+### Intro und Outro (erweitert in V61)
 
-Dateien wie `Intro-Song` oder `Outro-Song` können getrennt exportiert, an die erste bzw. letzte Geschichte angehängt oder übersprungen werden.
+Bei Alben mit mehreren Geschichten erkennt das Tool Intro- und Outro-Dateien, damit sie nicht als eigene Geschichte nummeriert werden. Ein Beispiel ist das Bibi-Blocksberg-Lied am Anfang einer Bibi-erzählt-CD.
+
+- **Intro:** Titel mit „Intro“, „Vorspann“, „Titellied“, „Titelsong“ oder „Titelmusik“. Zusätzlich eine einzelne Datei am Albumanfang, deren Titel auf „Lied“ oder „Song“ endet (z. B. `Bibi Blocksberg Lied`).
+- **Outro:** Titel mit „Outro“, „Abspann“, „Schlusssong“ oder „Schlusslied“. Zusätzlich eine einzelne Datei am Albumende, deren Titel auf „Lied“ oder „Song“ endet.
+- Eine echte Geschichte mit mehreren Dateien wird nicht als Intro oder Outro behandelt, auch wenn „Lied“ im Titel vorkommt.
+
+Im Tab Optionen (Gruppe „Intro/Outro“) wählst du, was damit passiert:
+
+| Einstellung | Ergebnis |
+|--|--|
+| **An erste bzw. letzte Geschichte anhängen** | Das Intro wird Teil der ersten Geschichte, das Outro Teil der letzten. Die Nummerierung beginnt bei der ersten echten Geschichte. |
+| **Separat als eigene MP3s exportieren** | Intro und Outro werden eigene Dateien, ohne Nummer. |
+| **Beim getrennten Export weglassen** | Intro und Outro werden nicht exportiert. |
 
 ## 🎅 Adventskalender
 
@@ -178,6 +210,7 @@ Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 | **MULTI-CD automatisch erkennen** | Erkennt Hörspiele aus mehreren CDs und verarbeitet sie als zusammengehörig. |
 | **Mehrere Geschichten pro Album trennen** | Trennt Alben mit mehreren Geschichten in eigene MP3s. |
 | **Geschichten nummerieren (01, 02, ...)** | Stellt dem Albumnamen eine laufende Nummer ohne Bindestrich voran (auch bei Kurzgeschichten-Alben über mehrere CDs). |
+| **Intro/Outro** | Anhängen, separat exportieren oder weglassen (siehe oben). |
 | **CUE-Datei automatisch erstellen** | Erstellt eine CUE-Datei zur Kapitelnavigation. |
 | **CUE-Tracknummern fortlaufend** | Nummeriert die CUE-Tracks durchgehend. |
 | **PERFORMER pro Track in CUE** | Schreibt den Artist in jeden CUE-Track. |
@@ -185,6 +218,8 @@ Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 | **Cover zusätzlich als Bilddatei exportieren** | Legt das Cover neben die MP3. Bei der Jellyfin-Struktur immer als `cover.jpg`. |
 | **Jellyfin-Struktur** | Erstellt `Zielordner/Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs je CD einen Ordner `CD n` (Standard: an). |
 | **Für jeden Merge einen eigenen Unterordner** | Legt pro Merge einen Unterordner an (bei Jellyfin-Struktur ohne Wirkung). |
+| **Beim Merge Werte aus dem ID3-Editor verwenden** | Übernimmt aktivierte Editor-Felder in den Merge (Standard: aus, siehe oben). |
+| **Nach dem Merge die gemergte MP3 im ID3-Editor öffnen** | Lädt die zuletzt gemergte Datei im Editor und wechselt den Tab (Standard: an). |
 | **Originaldateien nach Merge löschen** | Löscht die Quelldateien nach erfolgreichem Merge. |
 
 Der Haken zum Umbenennen beim Speichern befindet sich nicht hier, sondern im Tab **ID3-Editor** direkt über den Speichern-Buttons.
@@ -215,24 +250,25 @@ sudo apt install python3-pyqt5 python3-mutagen ffmpeg
 Starten:
 
 ```bash
-python3 hoerbuch_merger_V59.py
+python3 hoerbuch_merger_V61.py
 ```
 
-Die V59 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
+Die V61 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
 
 ## 📖 Nutzung
 
 1. Programm starten und MP3-Dateien per Drag & Drop oder Dateiauswahl laden.
-2. Im Tab **Optionen** die gewünschten Optionen setzen (z. B. „Mehrere Geschichten pro Album trennen“ und „Geschichten nummerieren“).
+2. Im Tab **Optionen** die gewünschten Optionen setzen (z. B. „Mehrere Geschichten pro Album trennen“, „Geschichten nummerieren“ und die Intro/Outro-Behandlung).
 3. Im Log prüfen, ob die Gruppen und die Reihenfolge richtig erkannt wurden.
-4. Bei Bedarf im **ID3-Editor** Artist, Album oder Cover anpassen und speichern. Dabei können Dateien und Ordner mit umbenannt werden.
-5. Zielordner wählen und den Merge starten.
+4. Zielordner wählen und den Merge starten.
+5. Nach dem Merge öffnet sich die gemergte MP3 im **ID3-Editor**. Dort bei Bedarf Artist, Album oder Cover anpassen und speichern. Dabei können Dateien und Ordner mit umbenannt werden.
 6. Das Ergebnis prüfen. Mit der Jellyfin-Struktur kann der Zielordner direkt als Hörbuch-Bibliothek eingebunden werden.
 
 ## 🗃️ Projektstruktur
 
 ```
-hoerbuch_merger_V59.py     aktuelle empfohlene Version
+hoerbuch_merger_V61.py     aktuelle empfohlene Version
+hoerbuch_merger_V59.py     ältere Version (Editor-Werte wirken immer auf den Merge, Intro-Lieder werden nicht erkannt)
 hoerbuch_merger_V58.py     ältere Version (ID3-Editor benennt Dateien und Ordner nicht um)
 hoerbuch_merger_V57.py     ältere Version (Kurzgeschichten-Alben ohne Nummerierung)
 hoerbuch_merger_V56.py     ältere Version (Multi-CD-Merges kollidieren in der Jellyfin-Struktur)
@@ -251,7 +287,7 @@ CONTRIBUTING.md
 requirements.txt
 ```
 
-> **Hinweis:** `hoerbuch_merger_V59.py` ist die aktuelle empfohlene Version.
+> **Hinweis:** `hoerbuch_merger_V61.py` ist die aktuelle empfohlene Version.
 
 ## 📄 Lizenz
 
