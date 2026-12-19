@@ -1,374 +1,197 @@
-# 🎧 Hörbuch Batch-Merger PRO V49
+# 🎧 Hörbuch Batch-Merger PRO V56
 
-Ein kompaktes, praktisches Python-Tool für alle, die viele Hörspiel- und Hörbuch-CDs digitalisiert haben und daraus **saubere, gut sortierte MP3-Dateien** machen möchten.
+Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`).
 
-> **Hinweis:** Dieses Projekt wurde mit Unterstützung von KI erstellt.
-
----
+> **Hinweis:** Dieses Projekt wurde mit Unterstützung von KI erstellt. Bitte vor der Verarbeitung einer Sammlung Sicherungskopien anlegen und zuerst mit Kopien testen.
 
 ## 🎯 Warum gibt es dieses Tool?
 
-Ich habe sehr viele Hörspiel-CDs importiert. Dabei entstehen typischerweise viele einzelne MP3-Dateien pro CD — oft mit unvollständigen oder uneinheitlichen ID3-Tags.
+Beim Import von Hörspiel-CDs entstehen viele einzelne MP3-Dateien mit unvollständigen oder uneinheitlichen ID3-Tags. Das führt zu einer unübersichtlichen Mediathek und zu falscher Reihenfolge in Playern, die nicht zuverlässig nach Tracknummer sortieren.
 
-Das führt im Alltag zu zwei Problemen:
-
-1. **Unübersichtliche Mediathek** — viele kleine Dateien pro Hörspiel machen die Sammlung schwerer zu pflegen.
-2. **Falsche Reihenfolge im Audioplayer** — nicht jeder Player sortiert zuverlässig nach Tracknummer. Dadurch können Teile eines Hörspiels in der falschen Reihenfolge abgespielt werden.
-
-Deshalb ist es für mich angenehmer, ein Hörspiel als **eine zusammengeführte MP3-Datei** zu haben. So bleibt die Reihenfolge garantiert korrekt.
-
-Zusätzlich kann optional eine **CUE-Datei** erstellt werden. Damit können:
-
-- geeignete Audioplayer die einzelnen Tracks bzw. Kapitel weiterhin erkennen,
-- Tracks bei Bedarf übersprungen werden,
-- die gemergte MP3 später bei Bedarf wieder in einzelne Tracks aufgeteilt werden.
-
-Besonders praktisch ist das bei Serien wie **Die drei ???**, **Die drei ??? Kids** oder anderen Hörspielreihen mit vielen CDs und Folgen.
-
----
+Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garantiert korrekt. Optional erstellt das Tool eine **CUE-Datei**, damit geeignete Player die einzelnen Tracks bzw. Kapitel weiterhin anzeigen und die Datei bei Bedarf wieder aufgeteilt werden kann.
 
 ## ✨ Funktionen
 
-- Mehrere MP3-Dateien zu einer Datei zusammenführen
-- ID3-Tags direkt nach dem Merge schreiben
-- Alben, CDs und Geschichten automatisch erkennen
-- Tracknummern aus ID3-Tags oder Dateinamen lesen
-- Vollständigkeitsprüfung der Tracknummern
-- Warnung bei fehlenden oder springenden Tracks
-- Unterstützung für mehrere Geschichten in einem Album
-- Optionale CUE-Datei für Track-Navigation
-- Verbesserte Adventskalender-Erkennung mit korrektem Intro und Outro
-- Auswahl zwischen täglichen Advents-MP3s ohne CUE und einer gemeinsamen Album-MP3 mit CUE
-- Coverbild übernehmen oder manuell setzen
+- Mehrere MP3-Dateien verlustfrei (ffmpeg, `-c copy`) zu einer Datei zusammenführen
+- ID3-Tags direkt nach dem Merge schreiben, inklusive **Sortiertitel (TSOT)**
+- Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen
+- **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv)
+- Tracknummern aus ID3-Tags oder Dateinamen lesen und auf Vollständigkeit prüfen
+- **Reihenfolge-Check** bei mehreren Geschichten
+- Adventskalender mit Intro/Outro, wahlweise tägliche MP3s oder eine Album-MP3 mit CUE
+- Optionale CUE-Datei, Cover übernehmen oder manuell setzen, Cover als Bilddatei exportieren
 - Originaldateien optional löschen
-- Automatische Installation fehlender Python-Module beim Start
-- Eigenständige GUI ohne ältere Merger-Version als Modul
-- Asynchroner ID3-Batch mit Fortschrittsbalken, Statusanzeige und Abbrechen
-- Verschiebbare und interaktiv veränderbare Tabellenspalten
-- Drag & Drop für MP3s und Ordner in Hauptansicht und ID3-Batch
-- Auswahlbeschränkung: Batch-Aktionen betreffen nur markierte Hörbücher
-- Änderungen und Bereinigungen zunächst vormerken, erst mit Speichern schreiben
-- Rückgängig für Vorschauen und gespeicherte Batch-Vorgänge
+- Asynchroner ID3-Batch mit Fortschrittsbalken und Abbrechen
+- Drag & Drop für MP3s und Ordner
 - Dateiname-zu-Tag und Tag-zu-Dateiname mit auswählbaren Mustern
-- Gemeinsamer Artist und gemeinsames Genre für mehrere markierte Hörbücher
-- Gründliche ID3-Bereinigung einschließlich Comment, Albumartist, APEv2-Extras und ID3v1
-- CUE-Dateien beim Umbenennen berücksichtigen
-- Einfache, übersichtliche GUI für Linux Mint
+- Gründliche ID3-Bereinigung (Comment, Albumartist, APEv2-Extras, ID3v1)
+- Automatische Installation fehlender Pakete beim Start
 
----
+## 🗂️ Jellyfin-Struktur (neu in V55/V56)
 
-## 🖥️ GUI
+Im Tab **Optionen** gibt es die Option **„Jellyfin-Struktur: Zielordner/Artist/Album/Album.mp3 + cover.jpg“**. Sie ist seit V56 **standardmäßig aktiv**.
 
-![GUI](docs/gui.png)
-
-*Die grafische Oberfläche bietet Drag & Drop, Albumgruppierung, Trackprüfung, asynchrone Batch-ID3-Bearbeitung und alle wichtigen Merge-Optionen auf einen Blick.*
-
-> **Hinweis:** Wenn noch kein Screenshot unter `docs/gui.png` vorhanden ist, kannst du dort einfach einen Screenshot der GUI ablegen. Die README zeigt ihn dann automatisch an.
-
----
-
-## 🎅 Adventskalender
-
-Die Advents-/Weihnachts-Erkennung erkennt Hörspiele mit Begriffen wie **Advent**, **Weihnacht** oder **Bescherung**. Anschließend werden Dateien anhand von Mustern wie `Tag 01`, `Türchen 03`, `05 von 24` oder `07. Dezember` den passenden Adventstagen zugeordnet.
-
-Vor dem ersten erkannten Tag liegende Dateien werden als **Intro** behandelt. Dateien nach dem letzten Tag werden als **Outro** behandelt.
-
-Für deine Dateien bedeutet das beispielsweise:
-
-```text
-Track 1: O Geisterbaum Inhaltsangabe -> Intro
-Track 2: O Geisterbaum Titelmusik -> Intro
-Track 3 bis 117: Tag 01 bis Tag 24
-Track 118: O Geisterbaum -> Outro
+```
+Zielordner/
+  Pumuckl/
+    01 Pumuckl und der krumme Weihnachtsbaum/
+      01 Pumuckl und der krumme Weihnachtsbaum.mp3
+      cover.jpg
+    02 Pumuckl und die Christbaumkugeln/
+      02 Pumuckl und die Christbaumkugeln.mp3
+      cover.jpg
 ```
 
-Intro und Outro werden nicht fälschlich auf eine lückenlose Tracknummerierung ab 1 geprüft. Dadurch erscheint keine irreführende Warnung über angeblich fehlende Tracknummern.
+- Der **Artist-Ordner** kommt aus dem Artist-Tag (oder dem Artist-Feld im ID3-Editor, wenn aktiviert).
+- Der **Albumordner** und der Dateiname heißen wie das Album-Tag der gemergten Datei. Ändert man das Album im ID3-Editor, ändert sich auch der Ordner.
+- Bei Multi-CDs entsteht pro CD ein eigener Ordner, z. B. `200 Feuriges Auge CD1`.
+- Das Cover wird immer als `cover.jpg` (bzw. `cover.png`) in den Albumordner exportiert, sofern das Cover-Feld aktiv ist.
+- Umlaute, `&`, Komma und Klammern bleiben erhalten, nur im Dateisystem verbotene Zeichen werden entfernt.
+- Die Option „Für jeden Merge einen eigenen Unterordner“ wird bei aktiver Jellyfin-Struktur ignoriert.
+- Empfohlen: Zielmodus **Eigener Zielordner** mit dem Hörbuch-Ordner der Jellyfin-Bibliothek.
 
-### Advents-Ausgabe wählen
+## 🏷️ Tags: Disc, Track und Sortiertitel
 
-Im Tab **Optionen** kannst du unter **„Adventskalender-Ausgabe“** wählen:
-
-| Option | Ergebnis |
-|---|---|
-| **Täglich getrennte MP3s — ohne CUE** | Es entstehen separate MP3s für Intro, Tag 01 bis Tag 24 und Outro. Es wird keine CUE-Datei erstellt. |
-| **Eine gemeinsame Album-MP3 mit einer CUE** | Es entsteht eine vollständige Album-MP3 mit einer CUE, die alle Tracks als Kapitel enthält. |
-
-**Standard:** Täglich getrennte MP3s ohne CUE.
-
-### Täglich getrennte MP3s
-
-Bei dieser Einstellung werden beispielsweise folgende Dateien erstellt:
-
-```text
-Adventskalender - O Geisterbaum - Intro.mp3
-Adventskalender - O Geisterbaum - Tag 01.mp3
-Adventskalender - O Geisterbaum - Tag 02.mp3
-...
-Adventskalender - O Geisterbaum - Tag 24.mp3
-Adventskalender - O Geisterbaum - Outro.mp3
-```
-
-Es entstehen **keine CUE-Dateien**. Das ist praktisch, wenn du die einzelnen Tage als eigene MP3s behalten möchtest, aber keine 24 zusätzlichen CUE-Dateien brauchst.
-
-### Gemeinsame Album-MP3 mit CUE
-
-Bei dieser Einstellung wird die komplette Adventsfolge zu einer MP3 zusammengeführt:
-
-```text
-Adventskalender - O Geisterbaum.mp3
-Adventskalender - O Geisterbaum.cue
-```
-
-Die CUE enthält alle Kapitel in der richtigen Reihenfolge:
-
-```text
-Intro — O Geisterbaum Inhaltsangabe
-Intro — O Geisterbaum Titelmusik
-Tag 01 — Ein spezialgelagertes Wochenende
-...
-Tag 24 — Vier Zwei Vier
-Outro — O Geisterbaum
-```
-
-Diese Option ist sinnvoll, wenn du im Audioplayer direkt zu einem bestimmten Adventstag springen möchtest.
-
----
-
-## ⚙️ Optionen im Detail
-
-| Option | Was macht sie? | Warum ist sie sinnvoll? |
-|---|---|---|
-| **Nach Album gruppieren** | Gruppiert geladene MP3s anhand ihres Albums. | Praktisch, wenn mehrere CDs oder Folgen gleichzeitig geladen werden. So erkennt das Tool, welche Dateien zusammengehören. |
-| **Advent-/Weihnachts-Erkennung aktivieren** | Erkennt Advents- und Weihnachtshörspiele sowie die zugehörigen Tage. | Hilft bei Adventskalendern, saisonalen Folgen und Hörspielen mit Intro und Outro. |
-| **Adventskalender-Ausgabe** | Wählt zwischen täglich getrennten MP3s ohne CUE und einer gemeinsamen Album-MP3 mit CUE. | Du kannst selbst entscheiden, ob du einzelne Tages-MP3s oder eine komplette Album-MP3 mit Kapiteln möchtest. |
-| **MULTI-CD automatisch erkennen** | Erkennt Hörspiele, die aus mehr als einer CD bestehen, und führt die CDs zusammen — aber nur, wenn die Option aktiviert ist. | Perfekt, wenn ein Hörspiel über mehrere CDs verteilt ist und du am Ende **eine einzige MP3 pro Hörspiel** möchtest. |
-| **Mehrere Geschichten pro Album trennen** | Erkennt zusammenhängende Blöcke mit demselben Geschichte-Titel innerhalb eines Albums. | Ideal bei CDs wie **Conni** oder **Bibi erzählt**, auf denen mehrere eigenständige Geschichten enthalten sind. Jede Geschichte erhält eine eigene MP3. |
-| **CUE-Datei automatisch erstellen** | Erstellt optional eine CUE-Datei zur besseren Navigation. | Geeignete Audioplayer können damit Tracks oder Kapitel erkennen und gezielt anspringen. Bei täglich getrennten Advents-MP3s wird keine CUE erstellt. |
-
----
+- **Discnumber** ist die CD-Nummer, **Track** die Folgennummer (z. B. Track `200` bei `200 Feuriges Auge CD1`). Beide Felder bleiben getrennt.
+- Nach jedem Merge wird der Sortiertitel **TSOT** geschrieben. Er entspricht dem Album-Tag (mit Folgennummer), sonst dem Titel.
+- Werte aus dem **ID3-Editor** (aktivierte, nicht leere Felder) gelten auch beim Merge. Bei mehreren Geschichten bzw. CDs gelten nur Artist, Jahr und Genre aus dem Editor. Album, Titel, Track und Disc werden dort nicht übernommen, damit nicht alle Ergebnisse dasselbe Album bekommen.
 
 ## 📚 Mehrere Geschichten trennen
 
-Viele Hörspiel-Alben enthalten mehrere Geschichten auf einer CD. Beispiel:
+Viele Alben enthalten mehrere Geschichten (z. B. Conni, Bibi erzählt, Pumuckl-Weihnachtsgeschichten). Mit **„Mehrere Geschichten pro Album trennen“** erkennt das Programm direkt aufeinanderfolgende Blöcke mit demselben Geschichten-Titel (die Endung `Teil 01`, `Kapitel 2` o. Ä. wird dafür abgetrennt) und erstellt pro Geschichte eine eigene MP3.
 
-```text
-01 - Intro
-02–13 - Conni kann nicht einschlafen
-14–25 - Conni macht das Seepferdchen
-26 - Outro
+Die Option ist standardmäßig **aus**. Ohne sie wird alles zu einer einzigen Datei gemerged (Log: `NORMALES HÖRSPIEL`). Bei erfolgreicher Erkennung steht im Log `MEHRERE GESCHICHTEN erkannt`.
+
+Beispiel (103 Dateien, Ordner „Weihnachten & Advent“):
+
+```
+Pumuckl - Pumuckl und der krumme Weihnachtsbaum - Teil 01 ... 21   (Tracks 1-21)
+Pumuckl - Pumuckl und die Christbaumkugeln - Teil 01 ... 13        (Tracks 22-34)
+...
 ```
 
-Mit der Option **„Mehrere Geschichten pro Album trennen“** erkennt das Programm zwei Geschichten und erstellt:
+### Geschichten nummerieren
 
-```text
-Conni kann nicht einschlafen.mp3
-Conni macht das Seepferdchen.mp3
+Mit **„Geschichten nummerieren (01, 02, ...)“** erhalten die Geschichten eine laufende Nummer in Tracknummern-Reihenfolge, **ohne Bindestrich**:
+
+```
+01 Pumuckl und der krumme Weihnachtsbaum
+02 Pumuckl und die Christbaumkugeln
+...
+06 Pumuckl und die Schatulle
 ```
 
-Auch Formate wie diese werden erkannt:
+- Album, Ordner, Dateiname und Sortiertitel enthalten die Nummer.
+- Der Titel-Tag bleibt ohne Nummer, die Nummer steht im Track-Feld.
+- Ab 100 Geschichten wird die Nummer dreistellig.
 
-```text
-Das Baumhaus - Kapitel 1_Das Baumhaus
-Ein verrücktes Picknick - Kapitel 2_Harmloser Beginn
-Kapitel 06_Die verrückte Radwanderung
-```
+### Reihenfolge-Check
 
-**Warum ist das wichtig?**  
-Ohne diese Option würden alle Teile zu einer einzigen Datei gemerged. Mit der Option bleibt jede Geschichte eigenständig und sauber benannt.
+Beim Laden prüft das Tool für mehrere Geschichten, ob
 
----
+- innerhalb jeder Geschichte keine Tracknummern fehlen oder doppelt sind,
+- jede Geschichte direkt an die vorherige anschließt (keine Lücke, keine Überlappung),
+- somit die Nummerierung 01 bis N eindeutig der Track-Reihenfolge entspricht.
 
-## 🔍 Trackprüfung
+Das Ergebnis steht in der Gruppenzeile, z. B. `✅ Reihenfolge ok: 6 Geschichten, Tracks 1-103 lückenlos -> Nummerierung 01-06`. Auffälligkeiten werden als `⚠️ Reihenfolge ...` gemeldet. Der Merge wird dadurch nicht blockiert.
 
-Das Programm prüft automatisch, ob die Tracknummern innerhalb eines Albums oder einer Geschichte lückenlos sind.
+### Intro und Outro
 
-Beispiel:
+Dateien wie `Intro-Song` oder `Outro-Song` können getrennt exportiert, an die erste bzw. letzte Geschichte angehängt oder übersprungen werden.
 
-```text
-Track 1 bis 13 vorhanden
-Track 14 bis 25 vorhanden
-```
+## 🎅 Adventskalender
 
-Wenn eine Geschichte nicht bei Track 1 beginnt, aber innerhalb ihrer eigenen Nummerierung lückenlos ist, wird das **nicht** als Fehler gewertet. Fehlt hingegen mitten in einer Geschichte ein Track, wird das erkannt und gemeldet.
+Die Advents-/Weihnachts-Erkennung erkennt Begriffe wie **Advent**, **Weihnacht** oder **Bescherung** und ordnet Dateien anhand von Mustern wie `Tag 01`, `Türchen 03`, `05 von 24` oder `07. Dezember` den Adventstagen zu. Dateien vor dem ersten Tag gelten als **Intro**, Dateien nach dem letzten Tag als **Outro**.
 
-Intro und Outro bei Adventskalendern werden separat behandelt und nicht fälschlich auf eine lückenlose Tracknummerierung ab 1 geprüft.
+| Option | Ergebnis |
+|--|--|
+| **Täglich getrennte MP3s — ohne CUE** (Standard) | Separate MP3s für Intro, Tag 01 bis Tag 24 und Outro, keine CUE-Datei. |
+| **Eine gemeinsame Album-MP3 mit einer CUE** | Eine Album-MP3 mit CUE, die alle Tracks als Kapitel enthält. |
 
----
+Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
+
+## ⚙️ Optionen im Detail
+
+| Option | Was macht sie? |
+|--|--|
+| **Nach Album gruppieren** | Gruppiert geladene MP3s anhand ihres Albums. |
+| **Advent-/Weihnachts-Erkennung aktivieren** | Erkennt Adventskalender und Weihnachtshörspiele samt Tagen. |
+| **MULTI-CD automatisch erkennen** | Erkennt Hörspiele aus mehreren CDs und verarbeitet sie als zusammengehörig. |
+| **Mehrere Geschichten pro Album trennen** | Trennt Alben mit mehreren Geschichten in eigene MP3s. |
+| **Geschichten nummerieren (01, 02, ...)** | Stellt dem Albumnamen eine laufende Nummer ohne Bindestrich voran. |
+| **CUE-Datei automatisch erstellen** | Erstellt eine CUE-Datei zur Kapitelnavigation. |
+| **CUE-Tracknummern fortlaufend** | Nummeriert die CUE-Tracks durchgehend. |
+| **PERFORMER pro Track in CUE** | Schreibt den Artist in jeden CUE-Track. |
+| **Cover aus erster Datei übernehmen** | Übernimmt das Cover der ersten Quelldatei. |
+| **Cover zusätzlich als Bilddatei exportieren** | Legt das Cover neben die MP3. Bei der Jellyfin-Struktur immer als `cover.jpg`. |
+| **Jellyfin-Struktur** | Erstellt `Zielordner/Artist/Album/Album.mp3` + `cover.jpg` (Standard: an). |
+| **Für jeden Merge einen eigenen Unterordner** | Legt pro Merge einen Unterordner an (bei Jellyfin-Struktur ohne Wirkung). |
+| **Originaldateien nach Merge löschen** | Löscht die Quelldateien nach erfolgreichem Merge. |
+
+## 🖥️ Oberfläche
+
+Die GUI hat vier Tabs: **Hauptansicht**, **Optionen**, **ID3-Editor** und **ID3-Batch**. Im ID3-Editor zeigen graue Platzhalter Beispielwerte für normale Hörspiele, Multi-CDs und Adventskalender; Albumartist und TSOT werden als Vorschau angezeigt. Das Genre ist standardmäßig `Audiobook`.
 
 ## 🧹 ID3-Batch
 
-Im Tab **„ID3-Batch“** kannst du einzelne MP3s oder komplette Ordner per Drag & Drop hinzufügen. Unterordner werden ebenfalls durchsucht; doppelte Dateien werden nicht erneut hinzugefügt.
+Im Tab **ID3-Batch** lassen sich einzelne MP3s oder ganze Ordner (inklusive Unterordner) per Drag & Drop hinzufügen. Alle Batch-Aktionen betreffen nur die markierten Hörbücher; Änderungen werden zunächst vorgemerkt und erst mit **„Änderungen speichern“** geschrieben. Einlesen, Speichern und Rückgängigmachen laufen im Hintergrund und können abgebrochen werden.
 
-Alle Dateien erscheinen in einer editierbaren Tabelle mit:
-
-- Datei / Umbenennungsvorschau
-- Artist
-- Titel
-- Album
-- Track
-- Disc
-- Jahr
-- Genre
-- Cover
-- Anzahl der Rest-Tags
-- Status
-
-Die Spalten können per Maus verschoben und in der Breite verändert werden. Die Dateispalte ist groß genug, um den Dateinamen lesbar zu halten; der vollständige Pfad ist als Tooltip verfügbar.
-
-### Auswahl und Vormerken
-
-Alle Batch-Aktionen betreffen ausschließlich die markierten Hörbücher. Mit **Strg** oder **Shift** können mehrere Hörbücher ausgewählt werden.
-
-Änderungen und Bereinigungen werden zunächst nur vorgemerkt. Erst **„Änderungen speichern“** schreibt die ausgewählten Dateien.
-
-Bei großen Sammlungen läuft das Einlesen, Speichern und Rückgängigmachen im Hintergrund. Fortschrittsbalken und Statuszeile zeigen beispielsweise:
-
-```text
-Tags lesen: 327 / 2.148 — Datei.mp3
-Speichern: 18 / 42 — Album.mp3
-```
-
-Ein laufender Vorgang kann über **„Vorgang abbrechen“** sicher abgebrochen werden.
-
-### Gemeinsame Felder
-
-Wenn du mehrere Hörbücher markierst, kannst du mit **„Gemeinsamer Artist“** und **„Gemeinsames Genre“** allen ausgewählten Hörbüchern denselben Artist bzw. dasselbe Genre zuweisen.
-
-- Leere Felder werden nicht geändert.
-- Artist und Genre können unabhängig voneinander gesetzt werden.
-- Die Änderung wird zunächst vorgemerkt und erst mit **„Änderungen speichern“** geschrieben.
-
----
-
-## 🧹 Unnötige ID3-Tags löschen
-
-Mit **„Unnötige ID3-Tags löschen“** wird die Bereinigung für die markierten Hörbücher vorgemerkt. Erst **„Änderungen speichern“** wendet sie an.
-
-Behalten werden:
-
-- Artist
-- Titel
-- Album
-- Track
-- Disc
-- Jahr
-- Genre
-- Cover
-
-Entfernt werden unter anderem:
-
-- `COMM` / Comment
-- `TPE2` / Albumartist
-- weitere unnötige ID3v2-Frames
-- unbekannte ID3-Frames
-- unnötige APEv2-Tags
-- ID3v1-Tags
-
-Nach der Bereinigung prüft das Programm die Datei erneut. Bleiben unerwünschte Tags übrig, wird die Bereinigung als unvollständig gemeldet.
-
-**Zusätzlich dauerhafte Backups (.id3backup)** ist standardmäßig deaktiviert. Du kannst die Option bei Bedarf vor dem Speichern aktivieren.
-
----
-
-## 🔁 Dateiname zu Tag
-
-Im Tab **„ID3-Batch“** wählst du ein Muster, um Dateinamen in ID3-Tags zu verwandeln.
-
-Verfügbare Muster:
-
-```text
-%artist% - %album% - $num(%track%,2) - %title%
-%track% %title%
-%album%
-%track%.%artist% - %title%
-$num(%track%,3) %title%
-```
-
-Beispiel: Mit dem Standardmuster kann aus einem passend benannten Dateinamen die ID3-Tag-Struktur gelesen werden.
-
----
-
-## ✏️ Tag zu Dateiname
-
-Du kannst auch aus den vorhandenen ID3-Tags neue Dateinamen erzeugen. Dabei wird das aktuell gewählte Muster verwendet.
-
-Wenn **„CUE-Datei berücksichtigen“** aktiv ist und eine passende CUE-Datei existiert, wird diese ebenfalls umbenannt und die `FILE`-Zeile in der CUE-Datei automatisch korrigiert.
-
-**Wichtig:** Damit CUE und MP3 zusammenbleiben, müssen beide denselben Basisnamen haben, zum Beispiel:
-
-```text
-Adventskalender - O Geisterbaum.mp3
-Adventskalender - O Geisterbaum.cue
-```
-
-Bei täglich getrennten Advents-MP3s wird keine CUE erstellt. Daher kann beim Umbenennen auch keine CUE-Datei beschädigt werden.
-
----
+- **Gemeinsamer Artist / Genre** für mehrere markierte Hörbücher
+- **Unnötige ID3-Tags löschen:** behalten werden Artist, Titel, Album, Track, Disc, Jahr, Genre und Cover. Entfernt werden u. a. `COMM`, `TPE2`, unbekannte Frames, APEv2-Tags und ID3v1. Nach der Bereinigung wird die Datei erneut geprüft.
+- **Dateiname zu Tag / Tag zu Dateiname** mit Mustern wie `%artist% - %album% - $num(%track%,2) - %title%`, `%track% %title%`, `%album%` oder `$num(%track%,3) %title%`
+- Beim Umbenennen wird eine zugehörige CUE-Datei mit umbenannt und die `FILE`-Zeile korrigiert. MP3 und CUE benötigen denselben Basisnamen.
+- Optional dauerhafte Backups (`.id3backup`), standardmäßig aus
 
 ## 🧰 Installation
 
-### Voraussetzungen
-
-- Python 3
-- ffmpeg
-
-### Unter Linux Mint
+Voraussetzungen: Python 3, PyQt5, mutagen und ffmpeg.
 
 ```bash
 sudo apt update
 sudo apt install python3-pyqt5 python3-mutagen ffmpeg
 ```
 
-### Starten
+Starten:
 
 ```bash
-python3 hoerbuch_merger_V49.py
+python3 hoerbuch_merger_V56.py
 ```
 
-Die V49 ist eigenständig. Es wird keine ältere Merger-Pythondatei im selben Ordner benötigt.
-
----
+Die V56 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
 
 ## 📖 Nutzung
 
-1. Programm starten.
-2. MP3-Dateien per Drag & Drop oder Dateiauswahl laden.
-3. Gewünschte Optionen aktivieren.
-4. Bei Adventskalendern die gewünschte Ausgabe wählen: tägliche MP3s ohne CUE oder eine gemeinsame Album-MP3 mit CUE.
-5. Merge starten.
-6. Ergebnis prüfen.
-7. Bei Bedarf ID3-Tags oder Cover anpassen.
-8. Für viele bereits gemergte MP3s den Tab **„ID3-Batch“** verwenden.
-9. Gewünschte Hörbücher markieren, Änderungen vornehmen und anschließend speichern.
+1. Programm starten und MP3-Dateien per Drag & Drop oder Dateiauswahl laden.
+2. Im Tab **Optionen** die gewünschten Optionen setzen (z. B. „Mehrere Geschichten pro Album trennen“ und „Geschichten nummerieren“).
+3. Im Log prüfen, ob die Gruppen und die Reihenfolge richtig erkannt wurden.
+4. Bei Bedarf im **ID3-Editor** Artist, Album oder Cover anpassen.
+5. Zielordner wählen und den Merge starten.
+6. Das Ergebnis prüfen. Mit der Jellyfin-Struktur kann der Zielordner direkt als Hörbuch-Bibliothek eingebunden werden.
 
----
+## 🗃️ Projektstruktur
 
-## 🗂️ Projektstruktur
-
-```text
-hoerbuch_merger_V26.py
-hoerbuch_merger_V37.py
-hoerbuch_merger_V38.py
-hoerbuch_merger_V40.py
-hoerbuch_merger_V43.py
-hoerbuch_merger_V46.py
-hoerbuch_merger_V47.py
-hoerbuch_merger_V49.py
+```
+hoerbuch_merger_V56.py     aktuelle empfohlene Version
+hoerbuch_merger_V49.py     ältere Version
+hoerbuch_merger_V48.py     ältere Version
+hoerbuch_merger_V47.py     ältere Version
+hoerbuch_merger_V46.py     ältere Version
+hoerbuch_merger_V43.py     ältere Version
+hoerbuch_merger_V40.py     ältere Version
+hoerbuch_merger_V38.py     ältere Version
+hoerbuch_merger_V37.py     ältere Version
+hoerbuch_merger_V26.py     ältere Version
 README.md
 LICENSE
+CONTRIBUTING.md
 requirements.txt
-docs/gui.png
 ```
 
-> **Hinweis:** `hoerbuch_merger_V49.py` ist die aktuelle empfohlene Version.
-
----
+> **Hinweis:** `hoerbuch_merger_V56.py` ist die aktuelle empfohlene Version.
 
 ## 📄 Lizenz
 
 MIT-Lizenz.
-
----
 
 ## 🤝 Beitrag
 
