@@ -1,4 +1,4 @@
-# 🎧 Hörbuch Batch-Merger PRO V57
+# 🎧 Hörbuch Batch-Merger PRO V58
 
 Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs mit je einem `CD n`-Ordner).
 
@@ -14,10 +14,10 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 
 - Mehrere MP3-Dateien verlustfrei (ffmpeg, `-c copy`) zu einer Datei zusammenführen
 - ID3-Tags direkt nach dem Merge schreiben, inklusive **Sortiertitel (TSOT)**
-- Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen
+- Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen, auch über mehrere CDs hinweg
 - **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv), bei Multi-CDs mit eigenem Ordner pro CD
 - Tracknummern aus ID3-Tags oder Dateinamen lesen und auf Vollständigkeit prüfen
-- **Reihenfolge-Check** bei mehreren Geschichten
+- **Reihenfolge-Check** bei mehreren Geschichten (CD-übergreifend)
 - Adventskalender mit Intro/Outro, wahlweise tägliche MP3s oder eine Album-MP3 mit CUE
 - Optionale CUE-Datei, Cover übernehmen oder manuell setzen, Cover als Bilddatei exportieren
 - Originaldateien optional löschen
@@ -91,6 +91,24 @@ Pumuckl - Pumuckl und die Christbaumkugeln - Teil 01 ... 13        (Tracks 22-34
 ...
 ```
 
+### Kurzgeschichten-Alben über mehrere CDs (neu in V58)
+
+Alben, deren Name Begriffe wie „Kurzgeschichten“, „Zeitgeist“ oder „Geisterlampe“ enthält, werden als Kurzgeschichten-Album erkannt (Log: `KURZGESCHICHTEN erkannt`). Die Geschichten können auf mehreren CDs liegen, die Tracknummern dürfen pro CD neu bei 1 beginnen:
+
+```
+CD 1  Track  1-10   Immer und immer wieder...
+CD 1  Track 11-23   Der Raub der Zehntausend
+CD 1  Track 24-40   Der verschwundene Zeitgeist
+CD 2  Track  1-15   Leaving Nineteen Sixty-four
+CD 2  Track 16-25   Rückwärtsgang
+CD 2  Track 26-40   Zeit der Opfer, Zeit der Wunder
+```
+
+- Die Geschichten werden nach **CD und Track** sortiert.
+- Mit **„Geschichten nummerieren“** heissen sie `01 Immer und immer wieder...`, `02 Der Raub der Zehntausend` usw. Haben die Dateinamen bereits eine Nummer (`01 - Titel`), bleibt diese erhalten.
+- Jede Geschichte bekommt eigenes Album, eigenen Titel und eigenen Sortiertitel. Die Disc-Nummer ist 1, die Geschichten-Nummer steht im Track-Feld.
+- Der Reihenfolge-Check (siehe unten) arbeitet CD-übergreifend.
+
 ### Geschichten nummerieren
 
 Mit **„Geschichten nummerieren (01, 02, ...)“** erhalten die Geschichten eine laufende Nummer in Tracknummern-Reihenfolge, **ohne Bindestrich**:
@@ -112,9 +130,10 @@ Beim Laden prüft das Tool für mehrere Geschichten, ob
 
 - innerhalb jeder Geschichte keine Tracknummern fehlen oder doppelt sind,
 - jede Geschichte direkt an die vorherige anschließt (keine Lücke, keine Überlappung),
-- somit die Nummerierung 01 bis N eindeutig der Track-Reihenfolge entspricht.
+- bei mehreren CDs eine Geschichte auf der nächsten CD bei Track 1 beginnt,
+- somit die Nummerierung 01 bis N eindeutig der Reihenfolge nach CD und Track entspricht.
 
-Das Ergebnis steht in der Gruppenzeile, z. B. `✅ Reihenfolge ok: 6 Geschichten, Tracks 1-103 lückenlos -> Nummerierung 01-06`. Auffälligkeiten werden als `⚠️ Reihenfolge ...` gemeldet. Der Merge wird dadurch nicht blockiert.
+Das Ergebnis steht in der Gruppenzeile, z. B. `✅ Reihenfolge ok: 6 Geschichten auf 2 CDs, Tracks lückenlos -> Nummerierung 01-06`. Auffälligkeiten werden als `⚠️ Reihenfolge ...` gemeldet. Der Merge wird dadurch nicht blockiert.
 
 ### Intro und Outro
 
@@ -139,7 +158,7 @@ Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 | **Advent-/Weihnachts-Erkennung aktivieren** | Erkennt Adventskalender und Weihnachtshörspiele samt Tagen. |
 | **MULTI-CD automatisch erkennen** | Erkennt Hörspiele aus mehreren CDs und verarbeitet sie als zusammengehörig. |
 | **Mehrere Geschichten pro Album trennen** | Trennt Alben mit mehreren Geschichten in eigene MP3s. |
-| **Geschichten nummerieren (01, 02, ...)** | Stellt dem Albumnamen eine laufende Nummer ohne Bindestrich voran. |
+| **Geschichten nummerieren (01, 02, ...)** | Stellt dem Albumnamen eine laufende Nummer ohne Bindestrich voran (auch bei Kurzgeschichten-Alben über mehrere CDs). |
 | **CUE-Datei automatisch erstellen** | Erstellt eine CUE-Datei zur Kapitelnavigation. |
 | **CUE-Tracknummern fortlaufend** | Nummeriert die CUE-Tracks durchgehend. |
 | **PERFORMER pro Track in CUE** | Schreibt den Artist in jeden CUE-Track. |
@@ -175,10 +194,10 @@ sudo apt install python3-pyqt5 python3-mutagen ffmpeg
 Starten:
 
 ```bash
-python3 hoerbuch_merger_V57.py
+python3 hoerbuch_merger_V58.py
 ```
 
-Die V57 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
+Die V58 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
 
 ## 📖 Nutzung
 
@@ -192,7 +211,8 @@ Die V57 ist eigenständig. Es wird keine ältere Version im selben Ordner benöt
 ## 🗃️ Projektstruktur
 
 ```
-hoerbuch_merger_V57.py     aktuelle empfohlene Version
+hoerbuch_merger_V58.py     aktuelle empfohlene Version
+hoerbuch_merger_V57.py     ältere Version (Kurzgeschichten-Alben ohne Nummerierung)
 hoerbuch_merger_V56.py     ältere Version (Multi-CD-Merges kollidieren in der Jellyfin-Struktur)
 hoerbuch_merger_V49.py     ältere Version
 hoerbuch_merger_V48.py     ältere Version
@@ -209,7 +229,7 @@ CONTRIBUTING.md
 requirements.txt
 ```
 
-> **Hinweis:** `hoerbuch_merger_V57.py` ist die aktuelle empfohlene Version.
+> **Hinweis:** `hoerbuch_merger_V58.py` ist die aktuelle empfohlene Version.
 
 ## 📄 Lizenz
 
