@@ -1,4 +1,4 @@
-# 🎧 Hörbuch Batch-Merger PRO V58
+# 🎧 Hörbuch Batch-Merger PRO V59
 
 Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs mit je einem `CD n`-Ordner).
 
@@ -16,6 +16,7 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 - ID3-Tags direkt nach dem Merge schreiben, inklusive **Sortiertitel (TSOT)**
 - Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen, auch über mehrere CDs hinweg
 - **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv), bei Multi-CDs mit eigenem Ordner pro CD
+- **Umbenennen nach Tags:** Beim Speichern im ID3-Editor werden MP3, CUE, Album- und Artist-Ordner an die Tags angepasst
 - Tracknummern aus ID3-Tags oder Dateinamen lesen und auf Vollständigkeit prüfen
 - **Reihenfolge-Check** bei mehreren Geschichten (CD-übergreifend)
 - Adventskalender mit Intro/Outro, wahlweise tägliche MP3s oder eine Album-MP3 mit CUE
@@ -29,7 +30,7 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 
 ## 🗂️ Jellyfin-Struktur (neu in V55, erweitert in V56/V57)
 
-Im Tab **Optionen** gibt es die Option **„Jellyfin-Struktur: Zielordner/Artist/Album/Album.mp3 + cover.jpg“**. Sie ist seit V56 **standardmäßig aktiv**.
+Im Tab **Optionen** gibt es die Option **„Jellyfin-Struktur: Zielordner/Artist/Album/Album.mp3 + cover.jpg“**. Sie ist seit V56 **standardmäßig aktiv**. Der Optionen-Tab ist seit V59 scrollbar.
 
 ```
 Zielordner/
@@ -70,6 +71,24 @@ Marc-Uwe Kling/
 - Das Album-Tag bleibt für alle CDs gleich, **Discnumber** ist die CD-Nummer.
 - Enthält das Album kein „CD n“, hängt das Tool es an Titel und Sortiertitel (TSOT) an, z. B. `Das Känguru-Manifest CD 1`. So sind die Sortiertitel eindeutig und die CDs stehen in der richtigen Reihenfolge. Steht „CD1“ bereits im Album (z. B. `200 Feuriges Auge CD1`), bleibt alles unverändert.
 - Steht eine Folgennummer am Anfang des Albums (z. B. `200 …`), wird sie als Track-Nummer verwendet.
+
+### Umbenennen nach Tags im ID3-Editor (neu in V59)
+
+Wenn du im Tab **ID3-Editor** Artist oder Album änderst und auf **„ID3-Tags in geladene Datei speichern“** klickst, kann das Tool Dateien und Ordner an die neuen Tags anpassen:
+
+| Was | Neuer Name |
+|--|--|
+| MP3 | Album-Tag (bei mehreren CDs `Album CD n`) |
+| CUE | gleicher Name wie die MP3, die `FILE`-Zeile wird mit angepasst |
+| Album-Ordner | Album-Tag |
+| Artist-Ordner | Artist-Tag |
+
+- Der Haken **„Beim Speichern MP3, CUE, Album- und Artist-Ordner nach den Tags umbenennen (mit Rückfrage)“** steht im ID3-Editor direkt über den Speichern-Buttons (Standard: an).
+- Vor dem Umbenennen erscheint eine **Rückfrage** mit allen geplanten Änderungen (Ja = Tags speichern und umbenennen, Nein = nur Tags speichern, Abbrechen = nichts tun).
+- Existiert der Ziel-Artist-Ordner bereits, wird das Album dorthin verschoben und der alte Artist-Ordner entfernt, wenn er leer ist.
+- Das Umbenennen greift nur, wenn Dateiname und Albumordner zusammenpassen (Jellyfin-Struktur). Andere Ordner bleiben unberührt, es werden dann nur die Tags gespeichert.
+- Bei mehreren CDs wird nur die gerade gespeicherte CD umbenannt. Die anderen CDs des Albums folgen, wenn sie ebenfalls gespeichert werden.
+- Nach dem Umbenennen von Ordnern ist **Rückgängig** für diesen Speichervorgang nicht mehr möglich.
 
 ## 🏷️ Tags: Disc, Track und Sortiertitel
 
@@ -168,6 +187,8 @@ Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 | **Für jeden Merge einen eigenen Unterordner** | Legt pro Merge einen Unterordner an (bei Jellyfin-Struktur ohne Wirkung). |
 | **Originaldateien nach Merge löschen** | Löscht die Quelldateien nach erfolgreichem Merge. |
 
+Der Haken zum Umbenennen beim Speichern befindet sich nicht hier, sondern im Tab **ID3-Editor** direkt über den Speichern-Buttons.
+
 ## 🖥️ Oberfläche
 
 Die GUI hat vier Tabs: **Hauptansicht**, **Optionen**, **ID3-Editor** und **ID3-Batch**. Im ID3-Editor zeigen graue Platzhalter Beispielwerte für normale Hörspiele, Multi-CDs und Adventskalender; Albumartist und TSOT werden als Vorschau angezeigt. Das Genre ist standardmäßig `Audiobook`.
@@ -194,24 +215,25 @@ sudo apt install python3-pyqt5 python3-mutagen ffmpeg
 Starten:
 
 ```bash
-python3 hoerbuch_merger_V58.py
+python3 hoerbuch_merger_V59.py
 ```
 
-Die V58 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
+Die V59 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
 
 ## 📖 Nutzung
 
 1. Programm starten und MP3-Dateien per Drag & Drop oder Dateiauswahl laden.
 2. Im Tab **Optionen** die gewünschten Optionen setzen (z. B. „Mehrere Geschichten pro Album trennen“ und „Geschichten nummerieren“).
 3. Im Log prüfen, ob die Gruppen und die Reihenfolge richtig erkannt wurden.
-4. Bei Bedarf im **ID3-Editor** Artist, Album oder Cover anpassen.
+4. Bei Bedarf im **ID3-Editor** Artist, Album oder Cover anpassen und speichern. Dabei können Dateien und Ordner mit umbenannt werden.
 5. Zielordner wählen und den Merge starten.
 6. Das Ergebnis prüfen. Mit der Jellyfin-Struktur kann der Zielordner direkt als Hörbuch-Bibliothek eingebunden werden.
 
 ## 🗃️ Projektstruktur
 
 ```
-hoerbuch_merger_V58.py     aktuelle empfohlene Version
+hoerbuch_merger_V59.py     aktuelle empfohlene Version
+hoerbuch_merger_V58.py     ältere Version (ID3-Editor benennt Dateien und Ordner nicht um)
 hoerbuch_merger_V57.py     ältere Version (Kurzgeschichten-Alben ohne Nummerierung)
 hoerbuch_merger_V56.py     ältere Version (Multi-CD-Merges kollidieren in der Jellyfin-Struktur)
 hoerbuch_merger_V49.py     ältere Version
@@ -229,7 +251,7 @@ CONTRIBUTING.md
 requirements.txt
 ```
 
-> **Hinweis:** `hoerbuch_merger_V58.py` ist die aktuelle empfohlene Version.
+> **Hinweis:** `hoerbuch_merger_V59.py` ist die aktuelle empfohlene Version.
 
 ## 📄 Lizenz
 
