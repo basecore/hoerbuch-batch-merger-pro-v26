@@ -1,4 +1,4 @@
-# 🎧 Hörbuch Batch-Merger PRO V61
+# 🎧 Hörbuch Batch-Merger PRO V64
 
 Ein praktisches Python-Tool für Linux Mint, mit dem aus vielen einzelnen MP3-Dateien einer digitalisierten Hörspiel- oder Hörbuch-CD **saubere, gut sortierte MP3-Dateien** werden. Optional entsteht dabei direkt eine fertige **Jellyfin-Ordnerstruktur** (`Artist/Album/Album.mp3` + `cover.jpg`, bei mehreren CDs mit je einem `CD n`-Ordner).
 
@@ -15,13 +15,14 @@ Mit einer **zusammengeführten MP3 pro Hörspiel** bleibt die Reihenfolge garant
 - Mehrere MP3-Dateien verlustfrei (ffmpeg, `-c copy`) zu einer Datei zusammenführen
 - ID3-Tags direkt nach dem Merge schreiben, inklusive **Sortiertitel (TSOT)**
 - Alben, Multi-CDs und mehrere Geschichten pro Album automatisch erkennen, auch über mehrere CDs hinweg
+- **Geschichten-Nummerierung nach Tracknummern** (CD und Track), unabhängig von der Ladereihenfolge der Dateien
 - **Intro/Outro-Erkennung** (z. B. „Bibi Blocksberg Lied“, Titellied, Schlusssong): wahlweise an die erste bzw. letzte Geschichte anhängen, separat exportieren oder weglassen
 - **Jellyfin-Struktur** als Ausgabe (standardmäßig aktiv), bei Multi-CDs mit eigenem Ordner pro CD
 - **Gemergte MP3 im ID3-Editor:** Nach dem Merge wird die zuletzt gemergte Datei automatisch im ID3-Editor geladen und der Tab geöffnet
 - **Umbenennen nach Tags:** Beim Speichern im ID3-Editor werden MP3, CUE, Album- und Artist-Ordner an die Tags angepasst
 - Tracknummern aus ID3-Tags oder Dateinamen lesen und auf Vollständigkeit prüfen
 - **Reihenfolge-Check** bei mehreren Geschichten (CD-übergreifend)
-- Adventskalender mit Intro/Outro, wahlweise tägliche MP3s oder eine Album-MP3 mit CUE
+- Adventskalender mit Intro/Outro, wahlweise tägliche MP3s (`00 Intro.mp3`, `01 Tag 01.mp3` …, Track `n/Anzahl`) oder eine Album-MP3 mit CUE
 - Optionale CUE-Datei, Cover übernehmen oder manuell setzen, Cover als Bilddatei exportieren
 - Originaldateien optional löschen
 - Asynchroner ID3-Batch mit Fortschrittsbalken und Abbrechen
@@ -114,6 +115,7 @@ Im Tab Optionen gibt es den Haken **„Beim Merge Artist/Album/Titel/Track/Disc/
 
 - **Discnumber** ist die CD-Nummer, **Track** die Folgennummer (z. B. Track `200` bei `200 Feuriges Auge CD1`). Beide Felder bleiben getrennt.
 - Nach jedem Merge wird der Sortiertitel **TSOT** geschrieben. Er entspricht dem Album-Tag (mit Folgennummer), sonst dem Titel.
+- Bei **Adventskalendern mit täglichen MP3s** (seit V64) tragen alle Dateien denselben Sortiertitel, nämlich den gemeinsamen Album-Namen. Die Reihenfolge ergibt sich dort aus dem Track-Tag und dem Dateinamen.
 
 ## 📚 Mehrere Geschichten trennen
 
@@ -158,6 +160,7 @@ Mit **„Geschichten nummerieren (01, 02, ...)“** erhalten die Geschichten ein
 06 Pumuckl und die Schatulle
 ```
 
+- Die Reihenfolge richtet sich seit V62 nach CD und Track-Tag, nicht nach der Reihenfolge, in der die Dateien geladen wurden. Liegen die Tracks 1–10 in Geschichte 1, 11–18 in Geschichte 2 und 19–26 in Geschichte 3, bekommen sie genau diese Nummern.
 - Album, Ordner, Dateiname und Sortiertitel enthalten die Nummer.
 - Der Titel-Tag bleibt ohne Nummer, die Nummer steht im Track-Feld.
 - Ab 100 Geschichten wird die Nummer dreistellig.
@@ -174,19 +177,20 @@ Beim Laden prüft das Tool für mehrere Geschichten, ob
 
 Das Ergebnis steht in der Gruppenzeile, z. B. `✅ Reihenfolge ok: 6 Geschichten auf 2 CDs, Tracks lückenlos -> Nummerierung 01-06`. Auffälligkeiten werden als `⚠️ Reihenfolge ...` gemeldet. Der Merge wird dadurch nicht blockiert.
 
-### Intro und Outro (erweitert in V61)
+### Intro und Outro (erweitert in V61/V62)
 
-Bei Alben mit mehreren Geschichten erkennt das Tool Intro- und Outro-Dateien, damit sie nicht als eigene Geschichte nummeriert werden. Ein Beispiel ist das Bibi-Blocksberg-Lied am Anfang einer Bibi-erzählt-CD.
+Bei Alben mit mehreren Geschichten erkennt das Tool Intro- und Outro-Dateien, damit sie nicht als eigene Geschichte nummeriert werden. Ein Beispiel ist das Bibi-Blocksberg-Lied (`Bibi Blocksberg - Bibi Blocksberg Lied (3).mp3`) als Track 1 einer Bibi-erzählt-CD.
 
-- **Intro:** Titel mit „Intro“, „Vorspann“, „Titellied“, „Titelsong“ oder „Titelmusik“. Zusätzlich eine einzelne Datei am Albumanfang, deren Titel auf „Lied“ oder „Song“ endet (z. B. `Bibi Blocksberg Lied`).
+- **Intro:** Titel mit „Intro“, „Vorspann“, „Titellied“, „Titelsong“ oder „Titelmusik“. Zusätzlich eine einzelne Datei am Albumanfang oder mit Track 1, deren Titel auf „Lied“ oder „Song“ endet (z. B. `Bibi Blocksberg Lied`). Ein angehängtes „(3)“ wird ignoriert.
 - **Outro:** Titel mit „Outro“, „Abspann“, „Schlusssong“ oder „Schlusslied“. Zusätzlich eine einzelne Datei am Albumende, deren Titel auf „Lied“ oder „Song“ endet.
 - Eine echte Geschichte mit mehreren Dateien wird nicht als Intro oder Outro behandelt, auch wenn „Lied“ im Titel vorkommt.
+- Die Erkennung gilt auch für Kurzgeschichten-Alben.
 
 Im Tab Optionen (Gruppe „Intro/Outro“) wählst du, was damit passiert:
 
 | Einstellung | Ergebnis |
 |--|--|
-| **An erste bzw. letzte Geschichte anhängen** | Das Intro wird Teil der ersten Geschichte, das Outro Teil der letzten. Die Nummerierung beginnt bei der ersten echten Geschichte. |
+| **An erste bzw. letzte Geschichte anhängen** | Das Intro wird Teil der nummerierten ersten Geschichte (`01 …`), das Outro Teil der letzten. Die Nummerierung beginnt bei der ersten echten Geschichte. |
 | **Separat als eigene MP3s exportieren** | Intro und Outro werden eigene Dateien, ohne Nummer. |
 | **Beim getrennten Export weglassen** | Intro und Outro werden nicht exportiert. |
 
@@ -201,6 +205,27 @@ Die Advents-/Weihnachts-Erkennung erkennt Begriffe wie **Advent**, **Weihnacht**
 
 Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 
+### Struktur bei täglichen MP3s (neu in V63/V64)
+
+In der Jellyfin-Struktur entsteht ein Albumordner mit durchnummerierten Dateien:
+
+```
+Bibi und Tina/
+  Adventskalender Nick, der Schlittenhund/
+    00 Intro.mp3          Track 0/25
+    01 Tag 01.mp3         Track 1/25
+    02 Tag 02.mp3         Track 2/25
+    ...
+    24 Tag 24.mp3         Track 24/25
+    cover.jpg
+```
+
+- Die Zahl vor dem Dateinamen ist die Tracknummer. Der Track-Tag hat die Form `Nummer/Anzahl`, die Anzahl ist die Zahl der exportierten Dateien.
+- Das Intro (auch mehrere Intro-Dateien) wird zu `00 Intro.mp3` zusammengefügt. Ein Outro steht am Ende, z. B. `25 Outro.mp3`.
+- Der Titel-Tag lautet `Intro`, `Tag 01` usw. Album, Artist und Cover sind für alle Dateien gleich.
+- Der Sortiertitel (TSOT) ist bei allen Dateien der gemeinsame Album-Name (seit V64).
+- Ohne Jellyfin-Struktur bleiben die Dateinamen wie bisher, die Titel- und Track-Tags gelten trotzdem.
+
 ## ⚙️ Optionen im Detail
 
 | Option | Was macht sie? |
@@ -209,7 +234,7 @@ Intro und Outro werden nicht auf eine lückenlose Nummerierung ab 1 geprüft.
 | **Advent-/Weihnachts-Erkennung aktivieren** | Erkennt Adventskalender und Weihnachtshörspiele samt Tagen. |
 | **MULTI-CD automatisch erkennen** | Erkennt Hörspiele aus mehreren CDs und verarbeitet sie als zusammengehörig. |
 | **Mehrere Geschichten pro Album trennen** | Trennt Alben mit mehreren Geschichten in eigene MP3s. |
-| **Geschichten nummerieren (01, 02, ...)** | Stellt dem Albumnamen eine laufende Nummer ohne Bindestrich voran (auch bei Kurzgeschichten-Alben über mehrere CDs). |
+| **Geschichten nummerieren (01, 02, ...)** | Stellt dem Albumnamen eine laufende Nummer ohne Bindestrich voran, in Reihenfolge von CD und Track (auch bei Kurzgeschichten-Alben über mehrere CDs). |
 | **Intro/Outro** | Anhängen, separat exportieren oder weglassen (siehe oben). |
 | **CUE-Datei automatisch erstellen** | Erstellt eine CUE-Datei zur Kapitelnavigation. |
 | **CUE-Tracknummern fortlaufend** | Nummeriert die CUE-Tracks durchgehend. |
@@ -250,10 +275,10 @@ sudo apt install python3-pyqt5 python3-mutagen ffmpeg
 Starten:
 
 ```bash
-python3 hoerbuch_merger_V61.py
+python3 hoerbuch_merger_V64.py
 ```
 
-Die V61 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
+Die V64 ist eigenständig. Es wird keine ältere Version im selben Ordner benötigt. Fehlende Pakete werden beim Start bei Bedarf automatisch nachinstalliert.
 
 ## 📖 Nutzung
 
@@ -267,7 +292,10 @@ Die V61 ist eigenständig. Es wird keine ältere Version im selben Ordner benöt
 ## 🗃️ Projektstruktur
 
 ```
-hoerbuch_merger_V61.py     aktuelle empfohlene Version
+hoerbuch_merger_V64.py     aktuelle empfohlene Version
+hoerbuch_merger_V63.py     ältere Version (Adventskalender-Dateien haben je einen eigenen Sortiertitel)
+hoerbuch_merger_V62.py     ältere Version (Adventskalender mit täglichen MP3s kollidieren in der Jellyfin-Struktur)
+hoerbuch_merger_V61.py     ältere Version (Geschichten-Nummerierung nach Ladereihenfolge, Intro-Lieder mit Track 1 nicht sicher erkannt)
 hoerbuch_merger_V59.py     ältere Version (Editor-Werte wirken immer auf den Merge, Intro-Lieder werden nicht erkannt)
 hoerbuch_merger_V58.py     ältere Version (ID3-Editor benennt Dateien und Ordner nicht um)
 hoerbuch_merger_V57.py     ältere Version (Kurzgeschichten-Alben ohne Nummerierung)
@@ -287,7 +315,7 @@ CONTRIBUTING.md
 requirements.txt
 ```
 
-> **Hinweis:** `hoerbuch_merger_V61.py` ist die aktuelle empfohlene Version.
+> **Hinweis:** `hoerbuch_merger_V64.py` ist die aktuelle empfohlene Version.
 
 ## 📄 Lizenz
 
